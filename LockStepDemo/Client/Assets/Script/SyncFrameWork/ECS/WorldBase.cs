@@ -1237,56 +1237,51 @@ public abstract class WorldBase
         }
     }
 
-    public EntityBase GetDispatchDestroyCache(int ID)
+    static EntityBase FindCacheByID(List<EntityBase> cache, int ID)
     {
-        for (int i = 0; i < dispatchDestroyCache.Count; i++)
+        for (int i = 0; i < cache.Count; i++)
         {
-            if (dispatchDestroyCache[i].ID == ID)
+            if (cache[i].ID == ID)
             {
-                return dispatchDestroyCache[i];
+                return cache[i];
             }
         }
 
-        throw new Exception("GetCreateRollbackCache not find " + ID);
+        return null;
+    }
+
+    public EntityBase GetDispatchDestroyCache(int ID)
+    {
+        EntityBase entity = FindCacheByID(dispatchDestroyCache, ID);
+
+        if (entity == null)
+        {
+            throw new Exception("GetCreateRollbackCache not find " + ID);
+        }
+
+        return entity;
     }
 
     public bool GetIsExistDispatchDestroyCache(int ID)
     {
-        for (int i = 0; i < dispatchDestroyCache.Count; i++)
-        {
-            if (dispatchDestroyCache[i].ID == ID)
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return FindCacheByID(dispatchDestroyCache, ID) != null;
     }
 
     public EntityBase GetDispatchCreateCache(int ID)
     {
-        for (int i = 0; i < dispatchCreateCache.Count; i++)
+        EntityBase entity = FindCacheByID(dispatchCreateCache, ID);
+
+        if (entity == null)
         {
-            if (dispatchCreateCache[i].ID == ID)
-            {
-                return dispatchCreateCache[i];
-            }
+            throw new Exception("GetDestroyRollbackCache not find " + ID);
         }
 
-        throw new Exception("GetDestroyRollbackCache not find " + ID);
+        return entity;
     }
 
     public bool GetIsExistDispatchCreateCache(int ID)
     {
-        for (int i = 0; i < dispatchCreateCache.Count; i++)
-        {
-            if (dispatchCreateCache[i].ID == ID)
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return FindCacheByID(dispatchCreateCache, ID) != null;
     }
 
 #endregion
@@ -1372,102 +1367,54 @@ public abstract class WorldBase
 
     #region 事件派发
 
-    void DispatchOptimizeCreate(EntityBase entity)
+    void DispatchEntityEvent(EntityChangedCallBack callback, EntityBase entity, string errorLabel)
     {
-        //Debug.Log("派发创建 " + entity.ID);
-
         try
         {
-            if (OnEntityOptimizeCreated != null)
+            if (callback != null)
             {
-                OnEntityOptimizeCreated(entity);
+                callback(entity);
             }
         }
         catch (Exception e)
         {
-            Debug.LogError("DispatchCreate " + e.ToString());
+            Debug.LogError(errorLabel + e.ToString());
         }
+    }
+
+    void DispatchOptimizeCreate(EntityBase entity)
+    {
+        //Debug.Log("派发创建 " + entity.ID);
+        DispatchEntityEvent(OnEntityOptimizeCreated, entity, "DispatchCreate ");
     }
 
     void DispatchCreate(EntityBase entity)
     {
         //Debug.Log("派发创建 " + entity.ID);
-        try
-        {
-            if (OnEntityCreated != null)
-            {
-                OnEntityCreated(entity);
-            }
-        }
-        catch (Exception e)
-        {
-            Debug.LogError("DispatchCreate " + e.ToString());
-        }
+        DispatchEntityEvent(OnEntityCreated, entity, "DispatchCreate ");
     }
+
     void DispatchEntityWillBeDestroyed(EntityBase entity)
     {
-        try
-        {
-            if (OnEntityOptimizeWillBeDestroyed != null)
-            {
-                OnEntityOptimizeWillBeDestroyed(entity);
-            }
-        }
-        catch (Exception e)
-        {
-            Debug.LogError("DispatchDestroy OnEntityWillBeDestroyed: " + e.ToString());
-        }
+        DispatchEntityEvent(OnEntityOptimizeWillBeDestroyed, entity, "DispatchDestroy OnEntityWillBeDestroyed: ");
     }
 
     void DispatchOptimizeDestroy(EntityBase entity)
     {
         //Debug.Log("派发摧毁 " + entity.ID);
-
-        try
-        {
-            if (OnEntityOptimizeDestroyed != null)
-            {
-                OnEntityOptimizeDestroyed(entity);
-            }
-        }
-        catch (Exception e)
-        {
-            Debug.LogError("DispatchDestroy OnEntityDestroyed: " + e.ToString());
-        }
+        DispatchEntityEvent(OnEntityOptimizeDestroyed, entity, "DispatchDestroy OnEntityDestroyed: ");
     }
 
     void DispatchDestroy(EntityBase entity)
     {
         //Debug.Log("派发摧毁 " + entity.ID);
-
-        try
-        {
-            if (OnEntityDestroyed != null)
-            {
-                OnEntityDestroyed(entity);
-            }
-        }
-        catch (Exception e)
-        {
-            Debug.LogError("DispatchDestroy OnEntityDestroyed: " + e.ToString());
-        }
+        DispatchEntityEvent(OnEntityDestroyed, entity, "DispatchDestroy OnEntityDestroyed: ");
     }
 
     void DispatchWillBeDestroy(EntityBase entity)
     {
         //Debug.Log("派发摧毁 " + entity.ID);
-
-        try
-        {
-            if (OnEntityWillBeDestroyed != null)
-            {
-                OnEntityWillBeDestroyed(entity);
-            }
-        }
-        catch (Exception e)
-        {
-            Debug.LogError("DispatchDestroy OnEntityDestroyed: " + e.ToString());
-        }
+        DispatchEntityEvent(OnEntityWillBeDestroyed, entity, "DispatchDestroy OnEntityDestroyed: ");
     }
 
     void DispatchEntityComponentAdded(EntityBase entity, int compIndex, ComponentBase component)

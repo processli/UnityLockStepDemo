@@ -186,6 +186,7 @@
     <Compile Include="ServiceFrameWork\Interface\ServiceBase.cs" />
     <Compile Include="ServiceFrameWork\Protocol\ByteArray.cs" />
     <Compile Include="ServiceFrameWork\Protocol\ProtocolData.cs" />
+    <Compile Include="ServiceFrameWork\Protocol\ProtocolParser.cs" />
     <Compile Include="ServiceFrameWork\Protocol\ProtocolReceiveFilter.cs" />
     <Compile Include="ServiceFrameWork\Protocol\ProtocolReceiveFilterFactory.cs" />
     <Compile Include="ServiceFrameWork\Protocol\ProtocolRequestBase.cs" />

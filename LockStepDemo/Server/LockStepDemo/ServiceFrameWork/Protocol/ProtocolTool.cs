@@ -307,7 +307,7 @@ namespace LockStepDemo.Protocol
             string path = ProjectPath + "/Network/" + ProtocolReceiveFilter.c_ProtocolFileName + ".txt";
             string content = FileTool.ReadStringByFile(path);
 
-            Dictionary<string, List<Dictionary<string, object>>> protocolInfo = ProtocolReceiveFilter.ReadProtocolInfo(content);
+            Dictionary<string, List<Dictionary<string, object>>> protocolInfo = ProtocolParser.ReadProtocolInfo(content);
 
             path = ProjectPath + "/Network/" + ProtocolReceiveFilter.c_methodNameInfoFileName + ".txt";
             content = FileTool.ReadStringByFile(path);
@@ -315,7 +315,7 @@ namespace LockStepDemo.Protocol
             Dictionary<int, string> methodNameInfo;
             Dictionary<string, int> methodIndexInfo;
 
-            ProtocolReceiveFilter.ReadMethodNameInfo(out methodNameInfo, out methodIndexInfo, content);
+            ProtocolParser.ReadMethodNameInfo(out methodNameInfo, out methodIndexInfo, content);
 
             string output = "using System.Collections.Generic;\n";
             output += "namespace Protocol\n{\n";
