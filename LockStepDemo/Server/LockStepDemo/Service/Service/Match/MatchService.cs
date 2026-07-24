@@ -17,9 +17,10 @@ public class MatchService : ServiceBase
         {
             roomPeopleNum = int.Parse(config.Options.Get("RoomPeopleNum"));
         }
-        catch
+        catch (Exception e)
         {
-
+            Debug.LogWarning("MatchService OnInit failed to read RoomPeopleNum config, using default "
+                + roomPeopleNum + ": " + e.ToString());
         }
     }
 

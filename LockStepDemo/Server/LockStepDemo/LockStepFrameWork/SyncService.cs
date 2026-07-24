@@ -39,7 +39,11 @@ public class SyncService : AppServer<SyncSession, ProtocolRequestBase>
             updateInterval = int.Parse(config.Options.Get("UpdateInterval"));
             SyncDebugSystem.isDebug = bool.Parse(config.Options.Get("IsDebug"));
         }
-        catch{ }
+        catch (Exception e)
+        {
+            Debug.LogWarning("SyncService Setup failed to read config, using defaults (updateInterval="
+                + updateInterval + ", isDebug=" + SyncDebugSystem.isDebug + "): " + e.ToString());
+        }
 
         Debug.Log("SyncService Setup Mode: " + config.Mode 
             + "\nupdateInterval " + updateInterval

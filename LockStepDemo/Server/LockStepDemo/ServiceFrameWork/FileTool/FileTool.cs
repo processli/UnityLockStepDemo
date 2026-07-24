@@ -112,9 +112,9 @@ public class FileTool
                 {
                     Directory.Delete(pathTmp, false);
                 }
-                catch
+                catch (Exception e)
                 {
-                    //Debug.LogError(e.ToString());
+                    Debug.LogError("SafeDeleteDirectory delete directory failed ->" + pathTmp + "<- : " + e.ToString());
                 }
             }
         }
@@ -131,9 +131,9 @@ public class FileTool
                 {
                     File.Delete(pathTmp);
                 }
-                catch/*(Exception e)*/
+                catch (Exception e)
                 {
-                    //Debug.LogError(e.ToString());
+                    Debug.LogError("SafeDeleteDirectory delete file failed ->" + pathTmp + "<- : " + e.ToString());
                 }
             }
         }
@@ -159,7 +159,10 @@ public class FileTool
                 {
                     File.Copy(fsi.FullName, destName);
                 }
-                catch { }
+                catch (Exception e)
+                {
+                    Debug.LogError("SafeCopyDirectory copy file failed ->" + fsi.FullName + "<- to ->" + destName + "<- : " + e.ToString());
+                }
             else                                    //如果是文件夹，新建文件夹，递归
             {
                 Directory.CreateDirectory(destName);

@@ -47,9 +47,9 @@ public class UGUITool
             SpriteRenderer sprite = go.GetComponent<SpriteRenderer>();
             sprite.sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), Vector3.one * 0.5f);
         }
-        catch
+        catch (System.Exception e)
         {
-
+            Debug.LogError("set_SpriteRender Exception:" + e.ToString());
         }
     }
 }
