@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Standalone unit-test project for the pure-logic (engine-independent) modules
+    of the lock-step framework. These source files live inside the Unity client /
+    C# server projects and previously had no executable coverage (the only test
+    file in the repo, LockStepFrameUnitTest.cs, is entirely commented out and
+    requires the Unity engine to run).
+
+    The framework sources are linked in directly and compiled against a tiny
+    UnityEngine shim (UnityEngineShim.cs) so the real production code is exercised
+    without a full Unity install.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>false</IsPackable>
+    <!-- The linked framework sources are legacy Unity code; silence their warnings. -->
+    <NoWarn>$(NoWarn);CS0168;CS0219;CS0414;CS0649;CS0660;CS0661;CS0108</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+
+  <!-- Production sources under test, linked (not copied) from their real location. -->
+  <ItemGroup>
+    <Compile Include="..\..\Server\LockStepDemo\LockStepFrameWork\Physics\FixedMath.cs" Link="Source\FixedMath.cs" />
+    <Compile Include="..\..\Server\LockStepDemo\LockStepFrameWork\FastCollections\FastList.cs" Link="Source\FastList.cs" />
+    <Compile Include="..\..\Server\LockStepDemo\LockStepFrameWork\FastCollections\FastQueue.cs" Link="Source\FastQueue.cs" />
+    <Compile Include="..\..\Server\LockStepDemo\LockStepFrameWork\FastCollections\FastStack.cs" Link="Source\FastStack.cs" />
+    <Compile Include="..\..\Server\LockStepDemo\LockStepFrameWork\FastCollections\BiDictionary.cs" Link="Source\BiDictionary.cs" />
+    <Compile Include="..\..\Server\LockStepDemo\LockStepFrameWork\FastCollections\LSEnumerable.cs" Link="Source\LSEnumerable.cs" />
+    <Compile Include="..\..\Server\LockStepDemo\LockStepFrameWork\FastCollections\Shortcuts.cs" Link="Source\Shortcuts.cs" />
+  </ItemGroup>
+
+</Project>
