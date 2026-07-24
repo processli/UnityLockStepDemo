@@ -138,7 +138,7 @@ public class LoginService : ServiceBase
 
     void SavePlayerData(Player player)
     {
-        string clauseContent = "ID ='" + player.playerID + "'";
+        string clauseContent = "ID = ?";
 
         Dictionary<string, string> value = new Dictionary<string, string>();
         value.Add("ID", player.playerID);
@@ -149,7 +149,7 @@ public class LoginService : ServiceBase
         value.Add("Coin", player.Coin.ToString());
         value.Add("Diamond", player.Diamond.ToString());
 
-        DataBaseService.database.Update(c_playerTableName, value, clauseContent, null);
+        DataBaseService.database.Update(c_playerTableName, value, clauseContent, new string[] { player.playerID });
     }
 
     public string ToSaveString(List<string> content)

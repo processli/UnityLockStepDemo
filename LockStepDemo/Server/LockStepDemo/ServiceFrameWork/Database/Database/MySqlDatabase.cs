@@ -111,6 +111,42 @@ namespace CDatabase
             //}
         }
 
+        /// <summary>
+        /// 把包含?占位符的SQL和参数转换成使用命名参数的MySqlCommand，
+        /// 用参数化的方式绑定参数，避免SQL注入。
+        /// </summary>
+        private static MySqlCommand BuildCommand(string sqlWithPlaceholders, string[] bindArgs, MySqlConnection connect)
+        {
+            MySqlCommand command = new MySqlCommand();
+            command.Connection = connect;
+
+            if (bindArgs == null || bindArgs.Length == 0)
+            {
+                command.CommandText = sqlWithPlaceholders;
+                return command;
+            }
+
+            StringBuilder sb = new StringBuilder(sqlWithPlaceholders.Length + bindArgs.Length * 3);
+            int argIndex = 0;
+            for (int i = 0; i < sqlWithPlaceholders.Length; i++)
+            {
+                char c = sqlWithPlaceholders[i];
+                if (c == '?' && argIndex < bindArgs.Length)
+                {
+                    string paramName = "@p" + argIndex;
+                    sb.Append(paramName);
+                    command.Parameters.AddWithValue(paramName, bindArgs[argIndex]);
+                    argIndex++;
+                }
+                else
+                {
+                    sb.Append(c);
+                }
+            }
+            command.CommandText = sb.ToString();
+            return command;
+        }
+
         public int ExecSQL(string sql, string[] bindArgs)
         {
             int effect = 0;
@@ -120,14 +156,9 @@ namespace CDatabase
                 Open();
             }
 
-            if (bindArgs != null)
-            {
-                sql = Function.CompleteArgsToSql(sql, bindArgs);
-            }
-
             MySqlConnection connect = connectPool.getConnection();
 
-            MySqlCommand command = new MySqlCommand(sql, connect);
+            MySqlCommand command = BuildCommand(sql, bindArgs, connect);
             effect = command.ExecuteNonQuery();
             command.Dispose();
             connectPool.closeConnection(connect);
@@ -156,18 +187,23 @@ namespace CDatabase
 
             string fieldParams = "";
             string valueParams = "";
+            MySqlConnection connect = connectPool.getConnection();
+            MySqlCommand command = new MySqlCommand();
+            command.Connection = connect;
+
+            int valueIndex = 0;
             foreach (KeyValuePair<string, string> item in values)
             {
+                string paramName = "@v" + valueIndex;
                 fieldParams += item.Key + ",";
-                valueParams += "'" + item.Value + "'" + ",";
+                valueParams += paramName + ",";
+                command.Parameters.AddWithValue(paramName, item.Value);
+                valueIndex++;
             }
             fieldParams = fieldParams.Substring(0, fieldParams.Length - 1);
             valueParams = valueParams.Substring(0, valueParams.Length - 1);
 
-            MySqlConnection connect = connectPool.getConnection();
-
-            string cmd = String.Format("INSERT INTO {0} ({1}) VALUES ({2})", table, fieldParams, valueParams);
-            MySqlCommand command = new MySqlCommand(cmd, connect);
+            command.CommandText = String.Format("INSERT INTO {0} ({1}) VALUES ({2})", table, fieldParams, valueParams);
 
             if (command.ExecuteNonQuery() > 0)
             {
@@ -185,15 +221,10 @@ namespace CDatabase
                 Open();
             }
 
-            if (whereArgs != null)
-            {
-                whereClause = Function.CompleteArgsToSql(whereClause, whereArgs);
-            }
-
             MySqlConnection connect = connectPool.getConnection();
 
             string cmd = String.Format("DELETE FROM {0} WHERE {1}", table, whereClause);
-            MySqlCommand command = new MySqlCommand(cmd, connect);
+            MySqlCommand command = BuildCommand(cmd, whereArgs, connect);
             int effect = command.ExecuteNonQuery();
             command.Dispose();
 
@@ -211,21 +242,45 @@ namespace CDatabase
                 Open();
             }
 
+            MySqlConnection connect = connectPool.getConnection();
+            MySqlCommand command = new MySqlCommand();
+            command.Connection = connect;
+
             string valueParams = "";
+            int valueIndex = 0;
             foreach (KeyValuePair<string, string> item in values)
             {
-                valueParams += item.Key + "='" + item.Value + "',";
+                string paramName = "@v" + valueIndex;
+                valueParams += item.Key + "=" + paramName + ",";
+                command.Parameters.AddWithValue(paramName, item.Value);
+                valueIndex++;
             }
             valueParams = valueParams.Substring(0, valueParams.Length - 1);
 
+            string whereText = whereClause;
             if (whereArgs != null)
             {
-                whereClause = Function.CompleteArgsToSql(whereClause, whereArgs);
+                StringBuilder sb = new StringBuilder(whereClause.Length + whereArgs.Length * 3);
+                int argIndex = 0;
+                for (int i = 0; i < whereClause.Length; i++)
+                {
+                    char c = whereClause[i];
+                    if (c == '?' && argIndex < whereArgs.Length)
+                    {
+                        string paramName = "@w" + argIndex;
+                        sb.Append(paramName);
+                        command.Parameters.AddWithValue(paramName, whereArgs[argIndex]);
+                        argIndex++;
+                    }
+                    else
+                    {
+                        sb.Append(c);
+                    }
+                }
+                whereText = sb.ToString();
             }
-            MySqlConnection connect = connectPool.getConnection();
 
-            string cmd = String.Format("UPDATE {0} SET {1} WHERE {2}", table, valueParams, whereClause);
-            MySqlCommand command = new MySqlCommand(cmd, connect);
+            command.CommandText = String.Format("UPDATE {0} SET {1} WHERE {2}", table, valueParams, whereText);
 
             int effect = -1;
 
@@ -286,12 +341,7 @@ namespace CDatabase
 
             cmd += String.Format("{0} {1} FROM {2} ", headArgs, columnArgs, table);
 
-            if (whereArgs != null)
-            {
-                whereClause = Function.CompleteArgsToSql(whereClause, whereArgs);
-                cmd += String.Format("WHERE {0} ", whereClause);
-            }
-            else if (whereClause != null && !whereClause.Equals(""))
+            if (whereClause != null && !whereClause.Equals(""))
             {
                 cmd += String.Format("WHERE {0} ", whereClause);
             }
@@ -323,7 +373,7 @@ namespace CDatabase
 
             MySqlConnection connect = connectPool.getConnection();
 
-            MySqlCommand command = new MySqlCommand(cmd, connect);
+            MySqlCommand command = BuildCommand(cmd, whereArgs, connect);
             MySqlDataReader reader = command.ExecuteReader();
 
             return new MySqlCursor(reader, connect);
